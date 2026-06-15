@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeFlow - Typing Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #e2e8f0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            font-size: 16px;
+            color: #94a3b8;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(96, 165, 250, 0.4);
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #60a5fa;
+            margin-bottom: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .test-area {
+            background: rgba(15, 23, 42, 0.5);
+            border: 2px solid rgba(96, 165, 250, 0.3);
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .text-display {
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            color: #64748b;
+            min-height: 100px;
+            letter-spacing: 0.5px;
+        }
+
+        .char {
+            position: relative;
+            transition: all 0.05s ease;
+        }
+
+        .char.typed-correct {
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .char.typed-wrong {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.2);
+            border-bottom: 2px solid #ef4444;
+        }
+
+        .char.current {
+            color: #e2e8f0;
+            background: rgba(96, 165, 250, 0.3);
+            border-radius: 2px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.5; }
+        }
+
+        .input-area {
+            position: relative;
+        }
+
+        #typingInput {
+            width: 100%;
+            padding: 16px;
+            background: rgba(2, 8, 23, 0.5);
+            border: 2px solid rgba(96, 165, 250, 0.2);
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        #typingInput:focus {
+            outline: none;
+            border-color: #60a5fa;
+            background: rgba(2, 8, 23, 0.8);
+            box-shadow: 0 0 20px rgba(96, 165, 250, 0.3);
+        }
+
+        #typingInput::placeholder {
+            color: #475569;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            color: white;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(96, 165, 250, 0.4);
+        }
+
+        .btn-reset {
+            background: rgba(96, 165, 250, 0.1);
+            color: #60a5fa;
+            border: 1px solid #60a5fa;
+        }
+
+        .btn-reset:hover {
+            background: rgba(96, 165, 250, 0.2);
+        }
+
+        .test-not-started {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        .test-complete {
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid #10b981;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .test-complete h2 {
+            color: #10b981;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .result-stat {
+            margin: 15px 0;
+            font-size: 18px;
+        }
+
+        .result-value {
+            color: #60a5fa;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 36px;
+            }
+
+            .test-area {
+                padding: 24px;
+            }
+
+            .text-display {
+                font-size: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>TypeFlow</h1>
+            <p>Master your typing speed and accuracy</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="wpm">0</div>
+                <div class="stat-label">WPM</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="accuracy">100%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="timer">0:00</div>
+                <div class="stat-label">Time</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="progress">0%</div>
+                <div class="stat-label">Progress</div>
+            </div>
+        </div>
+
+        <div class="test-area" id="testArea">
+            <div class="status-bar" id="statusBar">
+                <span>Click the input field below and start typing</span>
+                <span id="charCount">0 / 0</span>
+            </div>
+
+            <div class="text-display" id="textDisplay"></div>
+
+            <div class="input-area">
+                <input 
+                    type="text" 
+                    id="typingInput" 
+                    placeholder="Click here and start typing..."
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+            </div>
+
+            <div class="controls">
+                <button class="btn-start" id="startBtn" onclick="startTest()">Start Test</button>
+                <button class="btn-reset" id="resetBtn" onclick="resetTest()">Reset</button>
+            </div>
+
+            <div id="resultContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const typingTexts = [
+            "The quick brown fox jumps over the lazy dog. This pangram contains every letter of the alphabet. It's commonly used for testing typewriters and computer keyboards, displaying examples of fonts, and other applications involving all letters of the English alphabet.",
+            "Technology has transformed the way we communicate, learn, and work. From smartphones to artificial intelligence, innovation continues to shape our daily lives. The future promises even more exciting advancements in various fields.",
+            "Reading is a window to the world. Books transport us to different places, introduce us to fascinating characters, and expand our knowledge. Whether fiction or non-fiction, reading enriches our minds and imagination.",
+            "Nature's beauty is everywhere if we take time to notice it. The mountains stand tall and proud, the oceans waves crash with rhythm, and forests provide shelter to countless creatures. Protecting our environment is our responsibility.",
+            "Success comes to those who work hard and stay focused. Every challenge is an opportunity to learn and grow. Persistence and determination are key qualities that help us overcome obstacles and achieve our goals."
+        ];
+
+        let currentText = '';
+        let startTime = null;
+        let testActive = false;
+        let timerInterval = null;
+
+        function getRandomText() {
+            return typingTexts[Math.floor(Math.random() * typingTexts.length)];
+        }
+
+        function startTest() {
+            if (testActive) return;
+            
+            testActive = true;
+            startTime = Date.now();
+            document.getElementById('typingInput').focus();
+            document.getElementById('startBtn').textContent = 'Test Running...';
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('statusBar').textContent = 'Type the text below...';
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(updateStats, 100);
+        }
+
+        function resetTest() {
+            testActive = false;
+            startTime = null;
+            clearInterval(timerInterval);
+            
+            document.getElementById('typingInput').value = '';
+            document.getElementById('startBtn').textContent = 'Start Test';
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('statusBar').innerHTML = 'Click the input field below and start typing<span id="charCount">0 / 0</span>';
+            document.getElementById('resultContainer').innerHTML = '';
+            
+            document.getElementById('wpm').textContent = '0';
+            document.getElementById('accuracy').textContent = '100%';
+            document.getElementById('timer').textContent = '0:00';
+            document.getElementById('progress').textContent = '0%';
+            
+            displayText();
+        }
+
+        function displayText() {
+            const input = document.getElementById('typingInput').value;
+            const display = document.getElementById('textDisplay');
+            let html = '';
+
+            for (let i = 0; i < currentText.length; i++) {
+                const char = currentText[i];
+                let className = 'char';
+
+                if (i < input.length) {
+                    if (input[i] === char) {
+                        className += ' typed-correct';
+                    } else {
+                        className += ' typed-wrong';
+                    }
+                } else if (i === input.length) {
+                    className += ' current';
+                }
+
+                html += `<span class="${className}">${char === ' ' ? '·' : char}</span>`;
+            }
+
+            display.innerHTML = html;
+        }
+
+        function updateStats() {
+            const input = document.getElementById('typingInput').value;
+            const elapsed = (Date.now() - startTime) / 1000 / 60; // minutes
+            
+            // Calculate WPM
+            const words = input.trim().split(/\s+/).length;
+            const wpm = Math.round(words / elapsed) || 0;
+            document.getElementById('wpm').textContent = wpm;
+
+            // Calculate Accuracy
+            let correctChars = 0;
+            for (let i = 0; i < input.length && i < currentText.length; i++) {
+                if (input[i] === currentText[i]) correctChars++;
+            }
+            const accuracy = input.length > 0 ? Math.round((correctChars / input.length) * 100) : 100;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+
+            // Update Timer
+            const minutes = Math.floor(elapsed);
+            const seconds = Math.round((elapsed % 1) * 60);
+            document.getElementById('timer').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+            // Update Progress
+            const progress = Math.round((input.length / currentText.length) * 100);
+            document.getElementById('progress').textContent = progress + '%';
+
+            // Update char count
+            document.querySelector('#charCount').textContent = `${input.length} / ${currentText.length}`;
+
+            // Check if test is complete
+            if (input === currentText) {
+                completeTest(wpm, accuracy);
+            }
+        }
+
+        function completeTest(finalWpm, finalAccuracy) {
+            testActive = false;
+            clearInterval(timerInterval);
+            
+            const elapsed = (Date.now() - startTime) / 1000 / 60;
+            const minutes = Math.floor(elapsed);
+            const seconds = Math.round((elapsed % 1) * 60);
+            const timeString = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+            const resultHTML = `
+                <div class="test-complete">
+                    <h2>Test Complete! 🎉</h2>
+                    <div class="result-stat">Final Speed: <span class="result-value">${finalWpm} WPM</span></div>
+                    <div class="result-stat">Final Accuracy: <span class="result-value">${finalAccuracy}%</span></div>
+                    <div class="result-stat">Time Taken: <span class="result-value">${timeString}</span></div>
+                </div>
+            `;
+
+            document.getElementById('resultContainer').innerHTML = resultHTML;
+            document.getElementById('startBtn').textContent = 'Start Test';
+            document.getElementById('startBtn').disabled = false;
+        }
+
+        // Initialize
+        currentText = getRandomText();
+        displayText();
+
+        // Handle input
+        document.getElementById('typingInput').addEventListener('input', () => {
+            if (!testActive && document.getElementById('typingInput').value.length > 0) {
+                startTest();
+            }
+            displayText();
+            updateStats();
+        });
+
+        // Focus on input
+        document.getElementById('typingInput').addEventListener('blur', () => {
+            if (testActive) {
+                document.getElementById('typingInput').focus();
+            }
+        });
+
+        // Keyboard event for arrow keys
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
